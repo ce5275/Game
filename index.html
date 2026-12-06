@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script>(function(){try{var s=Math.min(screen.width,screen.height),w=Math.min(innerWidth,innerHeight),r=w/s;if(s<=600&&(r>1.15||r<.85))document.documentElement.style.zoom=r;}catch(e){}})();</script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b3a44">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>لعبة الذكاء</title>
+<style>
+:root{--b1:#fbf4e6;--b2:#f1dfbd;--tx:#0f3a42;--cd:#ffffffd0;--ac:#e8a317;--cl:#fffaf0;--ct:#0f3a42;--sl:#ffe3a1;--ln:#0f3a4222;--sh:#0f3a4228;--gl:#0f9d8a;--r:18px;--p:16px;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--b1:#06222a;--b2:#0b4350;--tx:#f6efe0;--cd:#ffffff14;--cl:#f8f0dc;--sl:#f6c75a;--ln:#ffffff1f;--sh:#00000066}}
+:root[data-theme=dark]{--b1:#06222a;--b2:#0b4350;--tx:#f6efe0;--cd:#ffffff14;--cl:#f8f0dc;--sl:#f6c75a;--ln:#ffffff1f;--sh:#00000066}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% -10%,var(--b2),transparent 70%),var(--b1);color:var(--tx);font-family:"Cairo","Tajawal","Segoe UI",Tahoma,"Noto Naskh Arabic",system-ui,sans-serif;overflow:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(var(--ln) 1.5px,transparent 1.6px);background-size:26px 26px}
+button{font-family:inherit;cursor:pointer;transition:transform .12s}button:active{transform:translateY(2px)}
+#app{height:100%;position:relative;max-width:440px;margin:0 auto}
+@media(min-width:500px){#app{border-inline:1px solid var(--ln);box-shadow:0 0 60px var(--sh)}}
+.s{display:none;flex-direction:column;height:100%;overflow:auto;box-sizing:border-box}.s.on{display:flex;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#home{justify-content:center;padding:24px var(--p);gap:16px}
+.hero{text-align:center}
+.lg{display:flex;justify-content:center;gap:9px;margin-bottom:14px}
+.lg i{font-style:normal;width:54px;height:62px;border-radius:15px;background:linear-gradient(160deg,#ffd466,var(--ac));color:#3a2600;font-size:36px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #b97a00,0 10px 18px var(--sh);animation:fl2 3s ease-in-out infinite}
+.lg i:nth-child(even){transform:rotate(-6deg);animation-delay:-1.5s}.lg i:nth-child(odd){transform:rotate(5deg)}
+@keyframes fl2{50%{translate:0 -5px}}
+h1{margin:0 0 14px;font-size:26px;line-height:1.45;font-weight:900}
+.st{display:flex;justify-content:center;gap:10px;font-weight:700}.st span{background:var(--cd);border:1px solid var(--ln);padding:6px 16px;border-radius:20px}
+.bt{display:block;width:100%;margin:0;padding:14px;border:1px solid var(--ln);border-radius:var(--r);background:var(--cd);color:var(--tx);font-weight:700;font-size:18px;box-shadow:0 4px 0 var(--sh)}
+.bt.big{background:linear-gradient(#ffd466,var(--ac));border-color:transparent;color:#3a2600;font-size:22px;font-weight:900;box-shadow:0 5px 0 #b97a00,0 12px 22px var(--sh)}
+.bt.sm{width:auto;padding:8px 18px;font-size:15px}.bt:disabled{opacity:.45}
+.mg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 8px;font-size:15px}.tile b{font-size:28px;line-height:1}
+.tb{display:grid;grid-template-columns:44px 1fr 80px;align-items:center;gap:8px;padding:12px var(--p);font-size:18px;font-weight:800;flex:none}
+.tb b{text-align:center}.tb span{text-align:end;font-size:15px;font-weight:700}
+.bk{border:1px solid var(--ln);background:var(--cd);color:var(--tx);width:44px;height:44px;border-radius:14px;font-size:20px;padding:0}
+.lgd{display:flex;justify-content:center;gap:16px;font-size:13px;font-weight:700;padding:0 var(--p) 4px}
+#wc{align-items:center}#wg{display:grid;gap:5px;justify-content:center;margin:8px auto}
+.wl{width:var(--ws);height:var(--ws);border-radius:9px;background:#0b2f3a55;border:1px solid var(--ln);box-sizing:border-box}.wl.e{visibility:hidden}
+.wl.on{background:linear-gradient(#ffd466,var(--ac));border:0;color:#3a2600;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ws)*.55);box-shadow:0 3px 0 #b97a00;animation:pp .35s}
+#wp{min-width:64px;min-height:40px;padding:4px 18px;border-radius:20px;background:#0b2f3acc;color:#fff;font-weight:800;font-size:22px;text-align:center;box-sizing:border-box;margin:6px auto;display:flex;align-items:center;justify-content:center}
+#ww{position:relative;width:min(300px,84vw);height:min(300px,84vw);margin:8px auto;border-radius:50%;background:radial-gradient(circle,#0b2f3a 0 22%,#0e3b43 23%);touch-action:none;user-select:none;flex:none;box-shadow:0 10px 30px var(--sh)}
+#ww svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#ww button{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;padding:0;border:0;border-radius:14px;background:linear-gradient(#fff,#d8e9f5);color:#0f3a42;font-size:28px;font-weight:900;box-shadow:0 4px 0 #8fb1c6;z-index:2}
+#ww button.on{background:linear-gradient(#7cc4ff,#3b8fe0);color:#fff}
+.wb{display:flex;gap:12px;justify-content:center;padding:8px var(--p) 16px}
+#lt3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px var(--p) 8px}.tr{border:2px solid transparent;border-radius:16px;color:#fff;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;opacity:.65;box-shadow:inset 0 -4px 0 #0003}.tr small{font-size:12px}.tr.on{opacity:1;border-color:#fff;box-shadow:0 0 0 3px var(--ac),inset 0 -4px 0 #0003}
+#lg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px var(--p) 20px}
+.lb{aspect-ratio:auto;height:72px;border:0;border-radius:15px;color:#fff;font-weight:800;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 #0003,0 4px 8px var(--sh);padding:0}
+.lb small{font-size:9px;min-height:11px}.ez{background:linear-gradient(#1fb58f,#0f8f73)}.me{background:linear-gradient(#f2b52e,#d38a05)}.hd{background:linear-gradient(#e8626a,#c53a54)}.lk{filter:grayscale(1) brightness(.85);opacity:.6}
+#cb{flex:none;margin:0 var(--p);padding:6px 12px;border-radius:14px;background:var(--cd);border:1px solid var(--ln);font-weight:700;text-align:center;font-size:14px;line-height:1.4;min-height:34px;display:flex;align-items:center;justify-content:center;border-inline-start:4px solid var(--ac)}
+.gw{flex:1;display:flex;align-items:stretch;min-height:0;overflow:auto;padding:10px}
+#gr{display:grid;flex:1;min-width:0;align-content:center;gap:5px;justify-content:center}
+.c{width:var(--cs);height:var(--cs);background:var(--cl);color:var(--ct);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--cs)*.55);position:relative;box-shadow:inset 0 -3px 0 #0f3a4218,0 2px 0 #0f3a4233;transition:background .15s}
+.c.e{visibility:hidden}.c u{position:absolute;top:1px;right:3px;font-size:10px;text-decoration:none;opacity:.7;font-weight:700}
+.c.sl{background:var(--sl);color:#3a2600}.c.cu{outline:3px solid var(--gl);outline-offset:1px;z-index:1;box-shadow:0 0 14px #0f9d8a99}.c.ok{background:#aeeacb;color:#08573a}.c.ht{background:#ffc982;color:#7a3d00}
+.c.sh{animation:sk .4s}.c.pp{animation:pp .5s}
+@keyframes sk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes pp{50%{transform:scale(1.25)}}
+#ql{display:none}
+#gm .tb{grid-template-columns:44px 1fr 92px}
+#gm .tb b,#gm .tb span{background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.bk{border-radius:var(--r)!important}
+.hb{display:flex;justify-content:center;gap:12px;padding:2px var(--p) 8px;flex:none}
+.hb button{flex:none;width:72px;height:38px;border:1px solid var(--ln);border-radius:14px;padding:0;background:var(--cd);color:var(--tx);font-weight:700;font-size:18px;display:flex;flex-direction:row;gap:4px;align-items:center;justify-content:center;box-shadow:0 3px 0 var(--sh)}.hb small{font-size:12px;opacity:.9}
+#kb{flex:none;direction:ltr;padding:8px 5px 10px;background:var(--cd);border-top:1px solid var(--ln);border-radius:20px 20px 0 0}#kb div{display:flex;gap:5px;margin-top:6px}
+#kb button{flex:1;height:48px;border:0;border-radius:9px;background:var(--cl);color:var(--ct);font-size:19px;font-weight:700;box-shadow:0 3px 0 #0f3a4244;touch-action:manipulation;padding:0}#kb .x{flex:1.6;background:#d9485a;color:#fff}
+.it{display:flex;justify-content:space-between;align-items:center;margin:0 var(--p) 12px;padding:14px 16px;background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);font-weight:700}.it small{display:block;font-weight:400;opacity:.8;font-size:12px}
+.tg{width:52px;height:30px;border-radius:15px;border:0;background:#8a9aa3;position:relative;padding:0}
+.tg::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 4px #0004}.tg.on{background:var(--gl)}.tg.on::after{inset-inline-start:25px}
+.av{font-size:68px;text-align:center}#nm{display:block;margin:6px auto;width:60%;text-align:center;font-size:18px;font-family:inherit;padding:9px;border-radius:14px;border:1px solid var(--ln);background:var(--cd);color:var(--tx)}
+.rk{text-align:center;font-weight:900;color:var(--ac);margin:6px;font-size:20px}
+.gd{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:12px var(--p)}.gd div{background:var(--cd);border:1px solid var(--ln);border-radius:var(--r);padding:14px;font-size:13px;text-align:center}.gd b{display:block;font-size:26px;color:var(--gl)}
+#md{position:fixed;inset:0;background:#031318a6;display:none;align-items:center;justify-content:center;z-index:9}#md.on{display:flex}
+.mc{width:min(86%,340px);padding:24px;border-radius:28px;background:var(--b1);border:2px solid var(--ac);box-shadow:0 20px 60px #0008;text-align:center;color:var(--tx);animation:pp .5s}.mc h2{margin:0 0 8px;font-weight:900;font-size:32px;color:var(--ac)}.rw{display:inline-block;margin:8px 0 14px;padding:6px 18px;border-radius:20px;background:var(--cd);border:1px solid var(--ln);font-weight:800;font-size:18px}.stars{animation:pp .6s .2s both}
+.mq{font-weight:700;margin:6px 0 14px;line-height:1.5}.ms{display:flex;justify-content:center;gap:6px;margin-bottom:14px}.ms i{font-style:normal;width:38px;height:44px;border-radius:10px;background:var(--cl);color:var(--ct);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;box-shadow:inset 0 -3px 0 #0003}
+.ml{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}.ml button{width:46px;height:50px;border:0;border-radius:12px;background:linear-gradient(#ffd466,var(--ac));color:#3a2600;font-size:24px;font-weight:800;box-shadow:0 4px 0 #b97a00}.ml button:disabled{opacity:.3;box-shadow:none}.mb{display:flex;justify-content:center;gap:10px}.mc .bt{margin-top:10px}.stars{font-size:40px;letter-spacing:6px}
+#ts{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0f3a42f2;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:11;max-width:86%;text-align:center}#ts.on{opacity:1}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}#cf b{position:absolute;top:-30px;animation:fl 2.2s linear forwards}@keyframes fl{to{transform:translateY(110vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<section class="s on" id="home">
+ <div class="hero"><div class="lg"><i>ذ</i><i>ك</i><i>ا</i><i>ء</i></div>
+ <h1>لعبة الذكاء</h1>
+ <div class="st"><span id="hc"></span><span id="hs"></span></div></div>
+ <button class="bt big" onclick="play(P.max)">▶ ابدأ اللعب</button>
+ <div class="mg">
+  <button class="bt tile" onclick="go('lv')"><b>🗺️</b>المراحل</button>
+  <button class="bt tile" onclick="go('sh')"><b>🛒</b>المتجر</button>
+  <button class="bt tile" onclick="go('pf')"><b>👤</b>الملف الشخصي</button>
+  <button class="bt tile" onclick="go('se')"><b>⚙️</b>الإعدادات</button>
+ </div>
+</section>
+<section class="s" id="lv"><div class="tb"><button class="bk" onclick="go('home')">→</button><b>اختر المرحلة</b><span></span></div><div id="lt3"></div><div id="lg"></div></section>
+<section class="s" id="gm">
+ <div class="tb"><button class="bk" onclick="go('lv')">→</button><b id="lt"></b><span id="gc"></span></div>
+ <div id="cb" onclick="sw()"></div>
+ <div class="gw"><div id="gr"></div></div>
+ <div id="ql"></div>
+ <div class="hb"><button onclick="hr()" aria-label="كشف حرف">💡<small id="b1"></small></button><button onclick="hd()" aria-label="مسح الخطأ">🧹<small id="b2"></small></button><button onclick="hw()" aria-label="كشف كلمة">🔍<small id="b3"></small></button></div>
+ <div id="kb"></div>
+</section>
+<section class="s" id="sh"><div class="tb"><button class="bk" onclick="go('home')">→</button><b>المتجر</b><span id="shc"></span></div><div id="shl"></div></section>
+<section class="s" id="pf"><div class="tb"><button class="bk" onclick="go('home')">→</button><b>الملف الشخصي</b><span></span></div><div id="pfb"></div></section>
+<section class="s" id="se"><div class="tb"><button class="bk" onclick="go('home')">→</button><b>الإعدادات</b><span></span></div><div id="sel"></div></section>
+<section class="s" id="wc">
+ <div class="tb"><button class="bk" onclick="play(WC.n+1)" aria-label="تخطي">⏭</button><b>🔀 خلطة حروف</b><span id="wcc"></span></div>
+ <div id="wg"></div><div id="wp"></div><div id="ww"></div>
+ <div class="wb"><button class="bt sm" onclick="wcShuf()">🔀</button><button class="bt sm" onclick="wcHint()">💡 تلميح (10 🪙)</button></div>
+</section>
+</div>
+<div id="md"></div><div id="ts"></div>
+<script>
+const $=s=>document.querySelector(s),K='tdk_v1';
+const D=()=>({coins:100,max:1,stars:{},score:0,words:0,snd:1,vib:1,name:'لاعب',gift:0,inv:{r:2,d:2,w:0}});
+let P=D(),Gm,sel=0,cu=0,AC,rt=0;
+try{Object.assign(P,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+if(P.th)document.documentElement.dataset.theme=P.th;
+const sv=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+const CT=['ذكاء','معلومات عامة','تاريخ','جغرافيا','رياضيات','دين'],CI=['🧠','💡','🏛️','🌍','➗','🕌'],CO={r:15,d:10,w:50};
+const BK=`اسد|ما اسم ملك الغابة؟|0
+نمر|ما اسم حيوان مفترس مخطوط؟|0
+فيل|ما أكبر حيوان بري؟|0
+ذئب|ما الحيوان الذي يعيش في قطيع؟|0
+ثعلب|ما الحيوان الذي يُضرب به المثل في المكر؟|0
+ارنب|ما الحيوان السريع الذي يأكل الجزر؟|0
+حصان|ما الحيوان الذي يُركب ويركض بسرعة؟|0
+جمل|ما اسم سفينة الصحراء؟|0
+غزال|ما اسم الحيوان الرشيق السريع؟|0
+قرد|ما الحيوان الذي يتسلق الأشجار؟|0
+كلب|ما اسم وفي لصاحبه؟|0
+بقرة|ما الحيوان الذي يعطي الحليب؟|0
+خروف|ما الحيوان الذي يُضحى به؟|0
+ماعز|ما الحيوان الذي يتسلق الجبال؟|0
+حمار|ما الحيوان الذي يُستخدم للحمل؟|0
+خنزير|ما اسم محرم أكله؟|0
+فار|ما الحيوان الصغير الذي يخاف من القط؟|0
+سنجاب|ما الحيوان الذي يجمع البندق؟|0
+قنفذ|ما الحيوان الذي جسمه مليء بالأشواك؟|0
+ضبع|ما الحيوان الذي يضحك في الليل؟|0
+فهد|ما أسرع حيوان بري؟|0
+زرافة|ما الحيوان الذي رقبته طويلة؟|0
+كركدن|ما الحيوان الذي له قرن على أنفه؟|0
+تمساح|ما الحيوان الذي يعيش في الأنهار؟|0
+ثعبان|ما الحيوان الذي يزحف بلا أرجل؟|0
+سلحفاة|ما الحيوان الذي يتحرك ببطء ودرعها يحميها؟|0
+ضفدع|ما الحيوان الذي ينق من الماء إلى البر؟|0
+سحلية|ما الحيوان الذي يتسلق الصخور؟|0
+حرباء|ما الحيوان الذي يغير لونه؟|0
+عقرب|ما الحيوان الذي لدغته مؤلمة؟|0
+عنكبوت|ما الحيوان الذي ينسج الشبكة؟|0
+نحلة|ما الحيوان الذي يصنع العسل؟|0
+نملة|ما الحيوان الذي يعيش في مستعمرة؟|0
+فراشة|ما اسم الحشرة جميلة الألوان؟|0
+بعوضة|ما الحيوان الذي يمتص الدم؟|0
+جرادة|ما الحيوان الذي يأكل الزرع؟|0
+صرصور|ما الحيوان الذي ينشط في الظلام؟|0
+خنفساء|ما اسم حشرة ذات درع؟|0
+دودة|ما الحيوان الذي يخرج بعد المطر؟|0
+قنديل|ما الحيوان الذي يعيش في البحر ويلسع؟|0
+اخطبوط|ما الحيوان البحري الذي له ثمانية أذرع؟|0
+دلفين|ما الحيوان الذكي الذي يسبح في البحر؟|0
+حوت|ما أكبر حيوان بحري؟|0
+قرش|ما اسم مفترس البحار؟|0
+سلمون|ما اسم سمك يهاجر؟|0
+سردين|ما اسم سمك صغير؟|0
+تونة|ما اسم سمك كبير؟|0
+جمبري|ما اسم قشري صغير؟|0
+سلطعون|ما الحيوان الذي يمشي جانبيًا؟|0
+نسر|ما الطائر الذي يرى من بعيد؟|0
+صقر|ما الطائر الذي يطارد الفرائس؟|0
+بوم|ما الطائر الذي ينشط ليلًا؟|0
+غراب|ما اسم الطائر أسود اللون؟|0
+حمامة|ما الطائر الذي يرمز للسلام؟|0
+عصفور|ما اسم طائر صغير؟|0
+دجاجة|ما الطائر الذي يعطي البيض؟|0
+ديك|ما الطائر الذي يصيح عند الفجر؟|0
+بطة|ما الطائر الذي يعيش قرب الماء؟|0
+اوزة|ما اسم طائر مائي كبير؟|0
+طاووس|ما اسم الطائر جميل الريش؟|0
+ببغاء|ما الطائر الذي يقلد الكلام؟|0
+نعامة|ما الطائر الذي لا يطير ويركض بسرعة؟|0
+بطريق|ما الطائر الذي يعيش في الجليد؟|0
+لقلق|ما الطائر الذي يهاجر في الشتاء؟|0
+بلبل|ما الطائر الذي صوته جميل؟|0
+كناري|ما اسم طائر مغرد؟|0
+هدهد|ما الطائر الذي له تاج من الريش؟|0
+شجرة|ما النبات الذي له جذع وأوراق؟|0
+وردة|ما اسم زهرة جميلة؟|0
+نخلة|ما النبات الذي يعطي التمر؟|0
+زيتون|ما النبات الذي يُعصر منه الزيت؟|0
+تفاح|ما اسم فاكهة حمراء؟|0
+برتقال|ما اسم فاكهة غنية بفيتامين سي؟|0
+موز|ما اسم فاكهة صفراء؟|0
+عنب|ما النبات الذي يُصنع منه الزبيب؟|0
+تين|ما اسم فاكهة صيفية؟|0
+رمان|ما اسم فاكهة كثيرة الحبوب؟|0
+قمح|ما النبات الذي يُصنع منه الطحين؟|0
+ارز|ما اسم غذاء أساسي؟|0
+شعير|ما النبات الذي يُستخدم علفًا؟|0
+ذرة|ما اسم نبات حبوبه صفراء؟|0
+بطاطا|ما اسم درنة تؤكل؟|0
+طماطم|ما اسم فاكهة حمراء للسلطة؟|0
+خيار|ما اسم الخضار الأخضر الذي يُستخدم في السلطة والمخلل؟|0
+بصل|ما النبات الذي يُبكي العين؟|0
+ثوم|ما النبات الذي له رائحة قوية؟|0
+جزر|ما اسم خضار برتقالي؟|0
+باذنجان|ما اسم خضار بنفسجي؟|0
+كوسا|ما اسم الخضار الأخضر الذي يُحشى بالأرز واللحم؟|0
+فلفل|ما النبات الذي يكون حارًا أو حلوًا؟|0
+سبانخ|ما اسم ورق أخضر؟|0
+ملفوف|ما اسم خضار كروي؟|0
+قرنبيط|ما اسم خضار أبيض؟|0
+فجل|ما اسم خضار أحمر؟|0
+ليمون|ما اسم فاكهة حامضة؟|0
+خوخ|ما اسم فاكهة ناعمة؟|0
+مشمش|ما اسم فاكهة برتقالية؟|0
+كرز|ما اسم فاكهة صغيرة حمراء؟|0
+اجاص|ما اسم فاكهة خضراء؟|0
+فراولة|ما اسم فاكهة حمراء صغيرة؟|0
+توت|ما اسم فاكهة داكنة؟|0
+لوز|ما اسم المكسرات التي يُستخرج منها زيت يُستخدم في التجميل؟|0
+جوز|ما اسم المكسرات ذات القشرة الصلبة التي تشبه الدماغ؟|0
+بندق|ما اسم المكسرات المستديرة التي تدخل في كريمة الشوكولاتة؟|0
+فستق|ما اسم مكسرات خضراء؟|0
+صنوبر|ما اسم مكسرات صغيرة؟|0
+خبز|ما الشيء الذي يُصنع من الطحين؟|0
+لحم|ما اسم بروتين حيواني؟|0
+دجاج|ما اسم لحم أبيض؟|0
+سمك|ما اسم غذاء بحري؟|0
+جبن|ما الشيء الذي يُصنع من الحليب؟|0
+لبن|ما الشيء الذي يُشرب أو يُستخدم في الطبخ؟|0
+بيض|ما الشيء الذي يحتوي صفارًا؟|0
+عسل|ما الشيء الذي ينتجه النحل؟|0
+سكر|ما الطعام حلو المذاق؟|0
+ملح|ما الشيء الذي يُضاف للطعام؟|0
+زيت|ما الشيء الذي يُستخدم للقلي؟|0
+شوربة|ما الشيء الذي يُقدم ساخنة؟|0
+سلطة|ما اسم خضار مقطعة؟|0
+كعك|ما اسم حلوى مخبوزة؟|0
+بسكويت|ما اسم حلوى جافة؟|0
+شوكولاتة|ما اسم حلوى من الكاكاو؟|0
+مربي|ما اسم حلوى من الفاكهة؟|0
+طحين|ما الشيء الذي يُصنع من القمح؟|0
+معكرونة|ما اسم عجين مطبوخ؟|0
+مقلوبة|ما اسم أكلة أرز ولحم؟|0
+كباب|ما اسم لحم مشوي؟|0
+حمص|ما اسم الحبوب التي تُعد منها الفلافل والمسبحة؟|0
+فول|ما اسم وجبة صباحية؟|0
+فلافل|ما اسم أقراص مقلية؟|0
+منسف|ما اسم أكلة أردنية؟|0
+كسكس|ما اسم أكلة مغاربية؟|0
+شاورما|ما اسم لحم ملفوف بالخبز؟|0
+بيتزا|ما اسم عجين بالجبن؟|0
+ساندويش|ما اسم خبز محشو؟|0
+عصير|ما الشيء الذي يُشرب من الفاكهة؟|0
+قهوة|ما اسم المشروب الساخن الذي يُصنع من حبوب البن؟|0
+شاي|ما اسم المشروب الساخن الذي يُصنع من أوراق النبات المجففة؟|0
+حليب|ما اسم سائل أبيض؟|0
+ماء|ما اسم سائل الحياة؟|0
+طبيب|ما المهنة التي يمارسها من يعالج المرضى؟|0
+مهندس|ما المهنة التي يمارسها من يصمم المشاريع؟|0
+معلم|ما المهنة التي يمارسها من يعلّم الطلاب؟|0
+محامي|ما المهنة التي يمارسها من يدافع عن الحقوق؟|0
+صيدلي|ما المهنة التي يمارسها من يبيع الأدوية؟|0
+ممرض|ما المهنة التي يمارسها من يساعد الطبيب؟|0
+طيار|ما المهنة التي يمارسها من يقود الطائرة؟|0
+سائق|ما المهنة التي يمارسها من يقود السيارة؟|0
+نجار|ما المهنة التي يمارسها من يعمل بالخشب؟|0
+حداد|ما المهنة التي يمارسها من يعمل بالحديد؟|0
+خباز|ما المهنة التي يمارسها من يصنع الخبز؟|0
+طباخ|ما المهنة التي يمارسها من يطبخ الطعام؟|0
+مزارع|ما المهنة التي يمارسها من يعمل في الأرض؟|0
+تاجر|ما المهنة التي يمارسها من يبيع ويشتري؟|0
+شرطي|ما المهنة التي يمارسها من يحفظ الأمن؟|0
+جندي|ما المهنة التي يمارسها من يدافع عن الوطن؟|0
+صحفي|ما المهنة التي يمارسها من ينقل الأخبار؟|0
+رسام|ما المهنة التي يمارسها من يرسم اللوحات؟|0
+خطاط|ما المهنة التي يمارسها من يجيد الكتابة الجميلة؟|0
+حارس|ما المهنة التي يمارسها من يحمي المكان؟|0
+محاسب|ما المهنة التي يمارسها من يدير الحسابات؟|0
+مبرمج|ما المهنة التي يمارسها من يكتب البرامج؟|0
+مصمم|ما المهنة التي يمارسها من يصمم الأشكال؟|0
+كهربائي|ما المهنة التي يمارسها من يصلح الكهرباء؟|0
+سباك|ما المهنة التي يمارسها من يصلح الأنابيب؟|0
+بناء|ما المهنة التي يمارسها من يبني الجدران؟|0
+خياط|ما المهنة التي يمارسها من يخيط الملابس؟|0
+حلاق|ما المهنة التي يمارسها من يقص الشعر؟|0
+جزار|ما المهنة التي يمارسها من يبيع اللحم؟|0
+بحار|ما المهنة التي يمارسها من يعمل في البحر؟|0
+مصور|ما المهنة التي يمارسها من يلتقط الصور؟|0
+مذيع|ما المهنة التي يمارسها من يقدم البرامج؟|0
+كاتب|ما المهنة التي يمارسها من يؤلف النصوص؟|0
+شاعر|ما المهنة التي يمارسها من يكتب الشعر؟|0
+نحات|ما المهنة التي يمارسها من ينحت الحجر؟|0
+عالم|ما المهنة التي يمارسها من يبحث في العلم؟|0
+قاضي|ما المهنة التي يمارسها من يحكم بالعدل؟|0
+اطفائي|ما المهنة التي يمارسها من يطفئ الحرائق؟|0
+قلم|ما الشيء الذي يُكتب به؟|0
+كتاب|ما الشيء الذي يُقرأ؟|0
+ورقة|ما الشيء الذي يُكتب عليها؟|0
+مكتب|ما اسم طاولة للعمل؟|0
+كرسي|ما الشيء الذي يُجلس عليه؟|0
+باب|ما اسم مدخل المكان؟|0
+نافذة|ما الشيء الذي يدخل منها الضوء؟|0
+مفتاح|ما الشيء الذي يفتح الأقفال؟|0
+ساعة|ما الشيء الذي يقيس الوقت؟|0
+مراة|ما الشيء الذي يعكس الصورة؟|0
+حقيبة|ما الشيء الذي يحمله الطالب على ظهره ويضع فيه كتبه؟|0
+هاتف|ما اسم وسيلة اتصال؟|0
+حاسوب|ما اسم آلة إلكترونية؟|0
+سكين|ما الشيء الذي يقطع الطعام؟|0
+ملعقة|ما الشيء الذي يُستخدم للأكل؟|0
+شوكة|ما اسم أداة طعام؟|0
+صحن|ما الشيء الذي يوضع فيه الطعام؟|0
+كوب|ما الشيء الذي يُشرب به؟|0
+سرير|ما الشيء الذي يُنام عليه؟|0
+مصباح|ما الشيء الذي يعطي الضوء؟|0
+مقص|ما الشيء الذي يقطع الورق؟|0
+مسمار|ما الشيء الذي يُدق في الخشب؟|0
+مطرقة|ما الشيء الذي يضرب المسمار؟|0
+منشار|ما الشيء الذي يقطع الخشب؟|0
+مفك|ما الشيء الذي يربط البراغي؟|0
+مسطرة|ما الشيء الذي يقيس الطول؟|0
+ممحاة|ما الشيء الذي يمحو الكتابة؟|0
+دفتر|ما اسم أوراق للكتابة؟|0
+حبر|ما اسم سائل الكتابة؟|0
+فرشاة|ما الشيء الذي يُستخدم للرسم أو التنظيف؟|0
+مشط|ما الشيء الذي يرتب الشعر؟|0
+منشفة|ما الشيء الذي يُجفف بها اليد؟|0
+صابون|ما الشيء الذي يُنظف؟|0
+ابرة|ما الشيء الذي يخيط الخيط؟|0
+خيط|ما الشيء الذي يُستخدم بالخياطة؟|0
+دبوس|ما الشيء الذي يعلق الورق؟|0
+سلة|ما الشيء المنسوج من القش الذي تُحمل فيه الفواكه؟|0
+مكنسة|ما الشيء الذي يُنظف الأرض؟|0
+مروحة|ما الشيء الذي يعطي الهواء؟|0
+مكواة|ما الشيء الذي يكوي الملابس؟|0
+مصر|ما اسم الدولة التي تضم أهرامات الجيزة؟|0
+سوريا|ما اسم بلد في المشرق العربي؟|0
+لبنان|ما اسم البلد الذي يرمز إليه الأرز؟|0
+العراق|ما اسم بلد الرافدين؟|0
+اليمن|ما اسم بلد في جنوب الجزيرة؟|0
+عمان|ما اسم سلطنة في الخليج؟|0
+قطر|ما اسم دولة خليجية صغيرة؟|0
+الكويت|ما اسم دولة خليجية؟|0
+البحرين|ما اسم دولة جزرية خليجية؟|0
+السعودية|ما أكبر دولة في الجزيرة؟|0
+الاردن|ما اسم بلد البتراء؟|0
+فلسطين|ما اسم بلد القدس؟|0
+المغرب|ما اسم الدولة العربية التي عاصمتها الرباط؟|0
+الجزائر|ما أكبر دولة أفريقية؟|0
+تونس|ما اسم بلد قرطاج؟|0
+ليبيا|ما اسم الدولة العربية التي عاصمتها طرابلس؟|0
+السودان|ما اسم بلد في وادي النيل؟|0
+تركيا|ما اسم بلد بين آسيا وأوروبا؟|0
+ايران|ما اسم بلد فارسي؟|0
+اليابان|ما اسم بلد الشمس المشرقة؟|0
+الصين|ما اسم بلد ذو تعداد كبير؟|0
+الهند|ما اسم بلد التاج محل؟|0
+روسيا|ما أكبر دولة مساحة؟|0
+فرنسا|ما اسم بلد برج إيفل؟|0
+المانيا|ما اسم بلد في أوروبا الوسطى؟|0
+ايطاليا|ما اسم بلد المطبخ الشهير؟|0
+اسبانيا|ما اسم بلد في شبه الجزيرة الأيبيرية؟|0
+البرتغال|ما اسم بلد في أوروبا الغربية؟|0
+اليونان|ما اسم بلد الحضارة القديمة؟|0
+كندا|ما اسم الدولة التي علمها ورقة القيقب الحمراء؟|0
+البرازيل|ما اسم بلد في أمريكا الجنوبية؟|0
+المكسيك|ما اسم الدولة التي اشتهرت بالتاكو وحضارة المايا؟|0
+استراليا|ما اسم قارة ودولة؟|0
+نيجيريا|ما اسم أكبر دولة أفريقية من حيث عدد السكان؟|0
+كينيا|ما اسم الدولة الأفريقية التي عاصمتها نيروبي؟|0
+اثيوبيا|ما اسم الدولة الأفريقية التي عاصمتها أديس أبابا؟|0
+باكستان|ما اسم بلد في جنوب آسيا؟|0
+دمشق|ما عاصمة سوريا؟|0
+حلب|ما اسم مدينة سورية كبيرة؟|0
+حماة|ما اسم مدينة سورية؟|0
+اللاذقية|ما اسم أكبر مدينة ساحلية في سوريا؟|0
+طرطوس|ما اسم المدينة الساحلية السورية التي تقابلها جزيرة أرواد؟|0
+بيروت|ما عاصمة لبنان؟|0
+صيدا|ما اسم مدينة لبنانية؟|0
+صور|ما اسم مدينة لبنانية ساحلية؟|0
+بغداد|ما عاصمة العراق؟|0
+البصرة|ما اسم المدينة العراقية الجنوبية الواقعة على شط العرب؟|0
+الموصل|ما اسم المدينة العراقية الشمالية الواقعة على نهر دجلة؟|0
+القاهرة|ما عاصمة مصر؟|0
+الرياض|ما عاصمة السعودية؟|0
+جدة|ما اسم مدينة سعودية ساحلية؟|0
+مكة|ما اسم المدينة التي فيها الكعبة المشرفة؟|0
+المدينة|ما اسم ثاني أقدس مدن الإسلام التي فيها المسجد النبوي؟|0
+دبي|ما اسم مدينة إماراتية؟|0
+ابوظبي|ما عاصمة الإمارات؟|0
+الدوحة|ما عاصمة قطر؟|0
+مسقط|ما عاصمة سلطنة عمان؟|0
+صنعاء|ما عاصمة اليمن؟|0
+عدن|ما اسم مدينة يمنية ساحلية؟|0
+اربد|ما اسم مدينة أردنية؟|0
+القدس|ما اسم المدينة التي فيها المسجد الأقصى؟|0
+غزة|ما اسم المدينة الفلسطينية الواقعة على ساحل البحر المتوسط جنوبًا؟|0
+رامالله|ما اسم المدينة الفلسطينية التي فيها مقر السلطة الفلسطينية؟|0
+طرابلس|ما عاصمة ليبيا؟|0
+الرباط|ما عاصمة المغرب؟|0
+الخرطوم|ما عاصمة السودان؟|0
+اسطنبول|ما اسم مدينة تركية؟|0
+انقرة|ما عاصمة تركيا؟|0
+طهران|ما عاصمة إيران؟|0
+طوكيو|ما عاصمة اليابان؟|0
+بكين|ما عاصمة الصين؟|0
+موسكو|ما عاصمة روسيا؟|0
+لندن|ما عاصمة بريطانيا؟|0
+باريس|ما عاصمة فرنسا؟|0
+برلين|ما عاصمة ألمانيا؟|0
+روما|ما عاصمة إيطاليا؟|0
+مدريد|ما عاصمة إسبانيا؟|0
+فرعون|ما اسم ملك مصر القديمة؟|0
+نبي|ما اسم رسول من الله؟|0
+ملك|ما اسم حاكم دولة؟|0
+امير|ما اسم حاكم إمارة؟|0
+خليفة|ما لقب حاكم المسلمين بعد النبي محمد ﷺ؟|0
+سلطان|ما اسم لقب حاكم؟|0
+قائد|ما الشيء الذي يقود الجيش؟|0
+جيش|ما اسم قوة عسكرية؟|0
+معركة|ما اسم قتال بين جيشين؟|0
+قلعة|ما اسم حصن دفاعي؟|0
+سور|ما اسم جدار حماية؟|0
+خندق|ما اسم حفرة دفاعية؟|0
+سيف|ما اسم سلاح أبيض؟|0
+رمح|ما اسم سلاح طويل؟|0
+درع|ما الشيء الذي يحمي المقاتل؟|0
+تاج|ما اسم لباس الملك؟|0
+عرش|ما اسم كرسي الملك؟|0
+قصر|ما اسم بيت الملك؟|0
+معبد|ما اسم مكان عبادة قديم؟|0
+هرم|ما اسم بناء فرعوني؟|0
+مومياء|ما اسم جثة محنطة؟|0
+كتابة|ما الكلمة التي تعني: تدوين الرموز؟|0
+مخطوط|ما اسم كتاب قديم مكتوب؟|0
+نقش|ما اسم كتابة على الحجر؟|0
+حضارة|ما اسم ثقافة وعمران؟|0
+ثورة|ما الشيء الذي يغيير شعبي؟|0
+هجرة|ما الكلمة التي تعني: انتقال الناس؟|0
+فتح|ما الكلمة التي تعني: انتصار ودخول بلد؟|0
+صلح|ما اسم اتفاق لوقف الحرب؟|0
+حرب|ما اسم صراع مسلح؟|0
+اشور|ما اسم الحضارة القديمة التي كانت عاصمتها نينوى؟|0
+رومان|ما اسم الحضارة القديمة التي اشتهرت بالكولوسيوم والقياصرة؟|0
+اندلس|ما اسم الحضارة الإسلامية التي ازدهرت في إسبانيا وعاصمتها قرطبة؟|0
+خلية|ما اسم وحدة بناء الكائن الحي؟|0
+جين|ما اسم وحدة الوراثة؟|0
+كوكب|ما الشيء الذي يدور حول نجم؟|0
+نجم|ما الشيء الذي يضيء في السماء؟|0
+قمر|ما الشيء الذي يدور حول الأرض؟|0
+شمس|ما اسم نجم الأرض؟|0
+ارض|ما اسم كوكب الحياة؟|0
+هواء|ما اسم غلاف الأرض الغازي؟|0
+نار|ما اسم لهب وحرارة؟|0
+تراب|ما اسم مادة الأرض؟|0
+طاقة|ما اسم قدرة على العمل؟|0
+كهرباء|ما اسم طاقة تسري في الأسلاك؟|0
+مغناطيس|ما الشيء الذي يجذب الحديد؟|0
+ضوء|ما الشيء الذي ينتشر بسرعة؟|0
+صوت|ما الكلمة التي تعني: اهتزاز يسمعه الأذن؟|0
+حرارة|ما اسم درجة سخونة الجسم؟|0
+جاذبية|ما الشيء الذي يشد الأجسام إلى الأرض؟|0
+كيمياء|ما اسم علم المواد والتفاعلات؟|0
+فيزياء|ما اسم علم الطاقة والحركة؟|0
+احياء|ما اسم علم الكائنات الحية؟|0
+رياضيات|ما اسم علم الأعداد؟|0
+جبر|ما اسم فرع من الرياضيات؟|0
+هندسة|ما اسم علم الأشكال؟|0
+تفاعل|ما الكلمة التي تعني: تغير كيميائي؟|0
+اكسجين|ما اسم غاز التنفس؟|0
+هيدروجين|ما أخف العناصر؟|0
+كربون|ما اسم عنصر أساسي في الحياة؟|0
+نحاس|ما اسم معدن موصل؟|0
+حديد|ما اسم معدن قوي؟|0
+ذهب|ما اسم معدن نفيس؟|0
+فضة|ما اسم معدن لامع؟|0
+زئبق|ما اسم معدن سائل؟|0
+حمض|ما اسم مادة ذات طعم حامض؟|0
+قاعدة|ما عكس كلمة «الحمض»؟|0
+محلول|ما اسم خليط متجانس؟|0
+بلورة|ما اسم شكل منتظم؟|0
+مجرة|ما اسم تجمّع نجوم؟|0
+نيزك|ما اسم جسم فضائي؟|0
+مذنب|ما اسم جسم جليدي فضائي؟|0
+كسوف|ما الكلمة التي تعني: اختفاء الشمس أو القمر؟|0
+خسوف|ما الكلمة التي تعني: اختفاء القمر؟|0
+بركان|ما الكلمة التي تعني: انفجار الأرض؟|0
+زلزال|ما الكلمة التي تعني: اهتزاز الأرض؟|0
+فيضان|ما الكلمة التي تعني: ارتفاع الماء؟|0
+عاصفة|ما اسم ريح شديدة؟|0
+مطر|ما اسم ماء ينزل من السحاب؟|0
+ثلج|ما اسم ماء متجمد؟|0
+برد|ما اسم حبات ثلج؟|0
+ريح|ما اسم هواء متحرك؟|0
+سحاب|ما اسم بخار متكاثف؟|0
+ضباب|ما اسم سحاب قريب من الأرض؟|0
+كرة|ما اسم أداة لعب؟|0
+هدف|ما اسم ما يسعى اللاعب إليه؟|0
+ملعب|ما اسم مكان المباراة؟|0
+لاعب|ما الشيء الذي يمارس اللعبة؟|0
+حكم|ما الشيء الذي يدير المباراة؟|0
+مدرب|ما الشيء الذي يدرب الفريق؟|0
+سباحة|ما الكلمة التي تعني: حركة في الماء؟|0
+جري|ما الكلمة التي تعني: ركض سريع؟|0
+ملاكمة|ما اسم قتال باللكمات؟|0
+مصارعة|ما اسم صراع بدني؟|0
+تنس|ما اسم لعبة الكرة والمضرب؟|0
+شطرنج|ما اسم لعبة العقل؟|0
+جمباز|ما اسم حركات مرنة؟|0
+رماية|ما الكلمة التي تعني: تصويب نحو الهدف؟|0
+فروسية|ما الكلمة التي تعني: ركوب الخيل؟|0
+دراجة|ما اسم مركبة بعجلتين؟|0
+مباراة|ما اسم لقاء رياضي؟|0
+بطولة|ما اسم منافسة كبرى؟|0
+تدريب|ما الكلمة التي تعني: تمرين وتحضير؟|0
+فريق|ما اسم مجموعة لاعبين؟|0
+مرمي|ما اسم مكان تسجيل الهدف؟|0
+شبكة|ما اسم نسيج أمام المرمى؟|0
+صافرة|ما اسم أداة الحكم؟|0
+ميدالية|ما اسم جائزة الفائز؟|0
+كاس|ما اسم جائزة البطولة؟|0
+اولمبياد|ما أكبر حدث رياضي؟|0
+ماراثون|ما اسم سباق طويل؟|0
+كاراتيه|ما اسم فن قتالي؟|0
+جودو|ما اسم فن قتالي ياباني؟|0
+تايكوندو|ما اسم فن قتالي كوري؟|0
+ركض|ما الكلمة التي تعني: جري؟|0
+وثب|ما الكلمة التي تعني: قفز؟|0
+رمي|ما الكلمة التي تعني: قذف شيء؟|0
+تجديف|ما الكلمة التي تعني: تحريك القارب؟|0
+تزلج|ما الكلمة التي تعني: انزلاق على الجليد؟|0
+مدرسة|ما اسم مكان التعليم؟|0
+جامعة|ما اسم مكان التعليم العالي؟|0
+مكتبة|ما اسم مكان الكتب؟|0
+مستشفي|ما اسم مكان العلاج؟|0
+مسجد|ما اسم مكان العبادة؟|0
+سوق|ما اسم مكان البيع؟|0
+حديقة|ما اسم مكان أشجار وورود؟|0
+مزرعة|ما اسم مكان زراعة؟|0
+مصنع|ما اسم مكان الإنتاج؟|0
+ميناء|ما اسم مكان السفن؟|0
+مطار|ما اسم مكان الطائرات؟|0
+محطة|ما اسم مكان القطارات؟|0
+بنك|ما اسم مكان المال؟|0
+فندق|ما اسم مكان النوم للمسافر؟|0
+مطعم|ما اسم مكان الطعام؟|0
+متحف|ما اسم مكان الآثار؟|0
+جسر|ما الشيء الذي يعبر فوق النهر؟|0
+نفق|ما اسم طريق تحت الأرض؟|0
+شارع|ما اسم طريق في المدينة؟|0
+ميدان|ما اسم ساحة واسعة؟|0
+قرية|ما اسم أصغر من مدينة؟|0
+مدينة|ما اسم مكان سكني كبير؟|0
+عاصمة|ما اسم مدينة الحكم؟|0
+مبني|ما اسم بناء كبير؟|0
+برج|ما اسم بناء مرتفع؟|0
+بئر|ما اسم مصدر ماء؟|0
+كهف|ما الشيء الذي يجويف في الجبل؟|0
+شاطئ|ما اسم أرض بجانب البحر؟|0
+غابة|ما اسم أشجار كثيرة؟|0
+صحراء|ما اسم أرض رملية؟|0
+وادي|ما اسم منخفض بين جبال؟|0
+جبل|ما اسم مرتفع صخري؟|0
+نهر|ما اسم ماء يجري؟|0
+بحر|ما اسم ماء مالح واسع؟|0
+محيط|ما أكبر مسطح مائي؟|0
+جزيرة|ما اسم أرض يحيط بها الماء؟|0
+خليج|ما اسم انحناء في البحر؟|0
+سيارة|ما اسم مركبة بأربع عجلات؟|0
+طائرة|ما الشيء الذي يسير في الجو؟|0
+قطار|ما الشيء الذي يسير على سكة؟|0
+سفينة|ما الشيء الذي يسير في البحر؟|0
+حافلة|ما الشيء الذي ينقل الركاب؟|0
+شاحنة|ما الشيء الذي يحمل البضائع؟|0
+قارب|ما اسم صغير في الماء؟|0
+مترو|ما اسم قطار تحت الأرض؟|0
+صاروخ|ما الشيء الذي يطلق إلى الفضاء؟|0
+مروحية|ما اسم طائرة بمروحة؟|0
+ترام|ما اسم قطار كهربائي؟|0
+يخت|ما اسم قارب فاخر؟|0
+زورق|ما اسم قارب صغير؟|0
+جرافة|ما اسم آلة بناء؟|0
+حفارة|ما الشيء الذي يحفر الأرض؟|0
+دبابة|ما اسم مركبة عسكرية؟|0
+منطاد|ما اسم طائرة بالون؟|0
+غواصة|ما الشيء الذي يسير تحت الماء؟|0
+كتب|ما الفعل الذي يعني: دوّن الكلام؟|0
+قرا|ما الفعل الذي يعني: طالع النص؟|0
+درس|ما الفعل الذي يعني: تعلّم؟|0
+فهم|ما الفعل الذي يعني: أدرك المعنى؟|0
+حفظ|ما الفعل الذي يعني: استظهر؟|0
+سمع|ما الفعل الذي يعني: أدرك بالأذن؟|0
+راي|ما الفعل الذي يعني: أبصر؟|0
+مشي|ما الفعل الذي يعني: سار على قدميه؟|0
+اكل|ما الفعل الذي يعني: تناول الطعام؟|0
+شرب|ما الفعل الذي يعني: تناول السائل؟|0
+نام|ما الفعل الذي يعني: استراح؟|0
+قام|ما الفعل الذي يعني: وقف؟|0
+جلس|ما الفعل الذي يعني: استقر؟|0
+اغلق|ما الفعل الذي يعني: أقفل؟|0
+بني|ما الفعل الذي يعني: شيّد؟|0
+هدم|ما الفعل الذي يعني: خرّب؟|0
+زرع|ما الفعل الذي يعني: غرس؟|0
+حصد|ما الفعل الذي يعني: جمع الزرع؟|0
+سال|ما الفعل الذي يعني: استفهم؟|0
+اجاب|ما الفعل الذي يعني: رد؟|0
+ساعد|ما الفعل الذي يعني: أعان؟|0
+نجح|ما الفعل الذي يعني: وفق؟|0
+فشل|ما الفعل الذي يعني: لم ينجح؟|0
+ضحك|ما الفعل الذي يعني: ابتسم بصوت؟|0
+بكي|ما الفعل الذي يعني: ذرف الدمع؟|0
+خاف|ما الفعل الذي يعني: ارتعب؟|0
+امل|ما الفعل الذي يعني: انتظر خيرًا؟|0
+صبر|ما الفعل الذي يعني: تحمل؟|0
+شكر|ما الفعل الذي يعني: أثنى؟|0
+نصح|ما الفعل الذي يعني: أرشد؟|0
+امر|ما الفعل الذي يعني: طلب بوجوب؟|0
+نهي|ما الفعل الذي يعني: منع؟|0
+باع|ما الفعل الذي يعني: سلم بثمن؟|0
+اشتري|ما الفعل الذي يعني: دفع ثمنًا؟|0
+ربح|ما الفعل الذي يعني: كسب؟|0
+خسر|ما الفعل الذي يعني: لم يكسب؟|0
+صنع|ما الفعل الذي يعني: أنتج؟|0
+اصلح|ما الفعل الذي يعني: أعاد للعمل؟|0
+كبير|ما عكس كلمة «صغير»؟|0
+صغير|ما عكس كلمة «كبير»؟|0
+طويل|ما عكس كلمة «قصير»؟|0
+قصير|ما عكس كلمة «طويل»؟|0
+سريع|ما عكس كلمة «بطيء»؟|0
+بطيء|ما عكس كلمة «سريع»؟|0
+جميل|ما الصفة التي تعني: حسن المنظر؟|0
+قبيح|ما الصفة التي تعني: سيئ المنظر؟|0
+قوي|ما عكس كلمة «ضعيف»؟|0
+ضعيف|ما عكس كلمة «قوي»؟|0
+ذكي|ما الصفة التي تعني: سريع الفهم؟|0
+غبي|ما الصفة التي تعني: قليل الفهم؟|0
+جديد|ما عكس كلمة «قديم»؟|0
+قديم|ما عكس كلمة «جديد»؟|0
+حلو|ما الصفة التي تعني: طعم السكر؟|0
+حار|ما الصفة التي تعني: طعم الفلفل؟|0
+بارد|ما عكس كلمة «ساخن»؟|0
+ساخن|ما عكس كلمة «بارد»؟|0
+ناعم|ما عكس كلمة «خشن»؟|0
+خشن|ما عكس كلمة «ناعم»؟|0
+ثقيل|ما عكس كلمة «خفيف»؟|0
+خفيف|ما عكس كلمة «ثقيل»؟|0
+واسع|ما عكس كلمة «ضيق»؟|0
+ضيق|ما عكس كلمة «واسع»؟|0
+عميق|ما عكس كلمة «ضحل»؟|0
+سهل|ما عكس كلمة «صعب»؟|0
+صعب|ما عكس كلمة «سهل»؟|0
+نظيف|ما عكس كلمة «وسخ»؟|0
+وسخ|ما عكس كلمة «نظيف»؟|0
+علم|ما الكلمة التي تعني: معرفة منظمة؟|0
+معرفة|ما الكلمة التي تعني: إدراك وفهم؟|0
+فكرة|ما الكلمة التي تعني: تصور ذهني؟|0
+حقيقة|ما الكلمة التي تعني: واقع مؤكد؟|0
+خيال|ما الكلمة التي تعني: تصور غير واقعي؟|0
+سؤال|ما الكلمة التي تعني: طلب إجابة؟|0
+جواب|ما الكلمة التي تعني: رد على سؤال؟|0
+سبب|ما الكلمة التي تعني: ما يؤدي إلى نتيجة؟|0
+نتيجة|ما الكلمة التي تعني: ما ينتج عن سبب؟|0
+خطة|ما الكلمة التي تعني: تنظيم للعمل؟|0
+عمل|ما الكلمة التي تعني: جهد مقصود؟|0
+نجاح|ما الكلمة التي تعني: بلوغ الهدف؟|0
+وقت|ما الكلمة التي تعني: زمن يمضي؟|0
+يوم|ما المدة التي تساوي 24 ساعة؟|0
+اسبوع|ما المدة التي تساوي سبعة أيام؟|0
+شهر|ما الكلمة التي تعني: جزء من السنة؟|0
+سنة|ما المدة التي تساوي 12 شهرًا؟|0
+قرن|ما المدة التي تساوي 100 سنة؟|0
+تاريخ|ما الكلمة التي تعني: أحداث الماضي؟|0
+مستقبل|ما الكلمة التي تعني: ما سيأتي؟|0
+حاضر|ما الكلمة التي تعني: الزمن الحالي؟|0
+ماضي|ما الكلمة التي تعني: الزمن السابق؟|0
+صباح|ما الكلمة التي تعني: بداية النهار؟|0
+مساء|ما الكلمة التي تعني: آخر النهار؟|0
+ليل|ما عكس كلمة «نهار»؟|0
+نهار|ما عكس كلمة «ليل»؟|0
+نور|ما الكلمة التي تعني: ضوء؟|0
+ظلام|ما الكلمة التي تعني: غياب النور؟|0
+بداية|ما عكس كلمة «نهاية»؟|0
+نهاية|ما عكس كلمة «بداية»؟|0
+وسط|ما الكلمة التي تعني: بين طرفين؟|0
+يمين|ما عكس كلمة «شمال»؟|0
+شمال|ما عكس كلمة «يمين»؟|0
+فوق|ما عكس كلمة «تحت»؟|0
+تحت|ما عكس كلمة «فوق»؟|0
+امام|ما عكس كلمة «خلف»؟|0
+خلف|ما عكس كلمة «أمام»؟|0`.split('\n').map(x=>{const[a,b,c]=x.split('|');return{w:[...a],t:b,c:+c}});
+const dif=n=>n<=150?'سهل':n<=350?'متوسط':'صعب';
+const vib=m=>P.vib&&navigator.vibrate&&navigator.vibrate(m);
+function tone(f,d,t='sine',v=.15,w=0){if(!P.snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+w;o.type=t;o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d)}catch(e){}}
+function toast(t){const e=$('#ts');e.textContent=t;e.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2200)}
+const modal=h=>{$('#md').innerHTML='<div class="mc">'+h+'</div>';$('#md').className='on'},shut=()=>$('#md').className='';
+function confetti(){const E=['⭐','✨','🎊'];let h='';for(let i=0;i<18;i++)h+=`<b style="left:${Math.random()*100}%;animation-delay:${Math.random()}s;font-size:${14+Math.random()*10}px">${E[Math.random()*3|0]}</b>`;const d=document.createElement('div');d.id='cf';d.innerHTML=h;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
+const isD=()=>(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))=='dark';
+function dk(){P.th=isD()?'light':'dark';document.documentElement.dataset.theme=P.th;sv();renderSe()}
+
+/* ===== توليد المراحل (500 مرحلة) ===== */
+function RN(seed){let s=(seed*2654435761)>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function mk(n){const cnt=n<=150?8:n<=350?9:10,mx=n<=150?4:n<=350?5:6;return lay(BK.filter(e=>e.w.length<=mx),cnt,10,n*97+13)}
+function lay(pool,cnt,S,sd){let best=null;
+ for(let t=0;t<40;t++){
+  const R=RN(sd+t*7919),G=new Map,M=new Map,Q=[];let a0=0,a1=0,b0=0,b1=0;
+  const ws=pool.map(e=>[R(),e]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const can=(w,r,c,d)=>{const dr=d?1:0,dc=d?0:1,L=w.length;let x=0;
+   const er=r+dr*(L-1),ec=c+dc*(L-1);
+   if(Math.max(a1,er)-Math.min(a0,r)+1>S||Math.max(b1,ec)-Math.min(b0,c)+1>S)return 0;
+   if(G.has((r-dr)+','+(c-dc))||G.has((r+dr*L)+','+(c+dc*L)))return 0;
+   for(let i=0;i<L;i++){const rr=r+dr*i,cc=c+dc*i,k=rr+','+cc,g=G.get(k);
+    if(g!==undefined){if(g!==w[i]||((M.get(k)>>d)&1))return 0;x++}
+    else if(G.has((rr+dc)+','+(cc+dr))||G.has((rr-dc)+','+(cc-dr)))return 0}
+   return x>0&&x<L};
+  const put=(e,r,c,d)=>{const dr=d?1:0,dc=d?0:1,L=e.w.length;for(let i=0;i<L;i++){const k=(r+dr*i)+','+(c+dc*i);G.set(k,e.w[i]);M.set(k,(M.get(k)|0)|(1<<d))}
+   a0=Math.min(a0,r);b0=Math.min(b0,c);a1=Math.max(a1,r+dr*(L-1));b1=Math.max(b1,c+dc*(L-1));Q.push({e,r,c,d})};
+  put(ws[0],0,0,0);
+  for(let j=1;j<ws.length&&Q.length<cnt;j++){
+   const e=ws[j],C=[];
+   for(const p of Q){const d=1-p.d;
+    for(let a=0;a<p.e.w.length;a++)for(let b=0;b<e.w.length;b++){
+     if(p.e.w[a]!==e.w[b])continue;
+     const ir=p.r+(p.d?a:0),ic=p.c+(p.d?0:a),r=ir-(d?b:0),c=ic-(d?0:b);
+     if(can(e.w,r,c,d))C.push([r,c,d])}}
+   if(C.length)put(e,...C[R()*C.length|0])}
+  if(!best||Q.length>best.length)best=Q;
+  if(Q.length>=cnt)break}
+ const Q=best,r0=Math.min(...Q.map(p=>p.r)),c0=Math.min(...Q.map(p=>p.c));
+ Q.forEach(p=>{p.r-=r0;p.c-=c0});
+ const H=Math.max(...Q.map(p=>p.r+(p.d?p.e.w.length:1))),W=Math.max(...Q.map(p=>p.c+(p.d?1:p.e.w.length))),oy=(S-H)>>1,ox=(S-W)>>1,ks=[];
+ Q.forEach(p=>{p.r+=oy;p.c+=ox});
+ Q.slice().sort((a,b)=>a.r-b.r||a.c-b.c).forEach(p=>{const k=p.r+','+p.c;let i=ks.indexOf(k);if(i<0){ks.push(k);i=ks.length-1}p.n=i+1});
+ return{Q,H:S,W:S}}
+
+/* ===== اللعب ===== */
+function play(n){
+ n=Math.min(n,500);const{Q,H,W}=mk(n);Gm={n,Q,H,W,cell:{},hu:0,er:0,over:0};
+ Q.forEach((p,i)=>{p.s=0;p.cs=[];for(let k=0;k<p.e.w.length;k++){const r=p.r+(p.d?k:0),c=p.c+(p.d?0:k),key=r+','+c;
+  const x=Gm.cell[key]||(Gm.cell[key]={l:p.e.w[k],g:'',f:0,h:0,r,c,ws:[]});x.ws.push(i);p.cs.push(x)}});
+ sel=0;cu=0;shut();go('gm');build()}
+function build(){
+ const gw=$('.gw'),cs=Math.max(20,Math.min(64,Math.floor((gw.clientWidth-20-(Gm.W-1)*5)/Gm.W),Math.floor((gw.clientHeight-20-(Gm.H-1)*5)/Gm.H))),g=$('#gr');
+ g.style.gridTemplateColumns=`repeat(${Gm.W},${cs}px)`;g.style.setProperty('--cs',cs+'px');
+ let h='';for(let r=0;r<Gm.H;r++)for(let c=0;c<Gm.W;c++)h+=Gm.cell[r+','+c]?`<div class="c" id="c${r}_${c}" onclick="tap(${r},${c})"></div>`:'<div class="c e"></div>';
+ g.innerHTML=h;
+ $('#ql').innerHTML=Gm.Q.map((p,i)=>`<div class="q" id="q${i}" onclick="pick(${i})"><i>${p.n}</i> ${p.d?'⬇':'⬅'} ${p.e.t} <small>(${p.e.w.length})</small></div>`).join('');
+ $('#lt').textContent='المرحلة '+Gm.n+' • '+dif(Gm.n);draw()}
+function draw(){
+ const sp=Gm.Q[sel];
+ for(const k in Gm.cell){const x=Gm.cell[k],el=$('#c'+x.r+'_'+x.c),nm=Gm.Q.find(p=>p.r==x.r&&p.c==x.c);
+  el.className='c'+(sp.cs.includes(x)?' sl':'')+(sp.cs[cu]===x?' cu':'')+(x.f&&!x.h?' ok':'')+(x.h?' ht':'');
+  el.innerHTML=(nm?'<u>'+nm.n+'</u>':'')+x.g}
+ Gm.Q.forEach((p,i)=>$('#q'+i).className='q'+(i==sel?' on':'')+(p.s?' dn':''));
+ $('#cb').textContent=sp.e.t+((sp.cs[cu]&&sp.cs[cu].ws.length>1)?'  ⇄':'');
+ $('#gc').textContent='🪙 '+P.coins;
+ ['r','d','w'].forEach((k,i)=>$('#b'+(i+1)).textContent=P.inv[k]>0?'×'+P.inv[k]:CO[k]+' 🪙');
+ try{$('#q'+sel).scrollIntoView({block:'nearest'})}catch(e){}}
+function tap(r,c){const x=Gm.cell[r+','+c],p=Gm.Q[sel];
+ sel=x.ws.includes(sel)?sel:x.ws[0];
+ cu=Gm.Q[sel].cs.indexOf(x);draw()}
+function sw(){if(!Gm||Gm.over)return;const x=Gm.Q[sel].cs[cu];if(x&&x.ws.length>1){sel=x.ws.find(j=>j!==sel);cu=Gm.Q[sel].cs.indexOf(x);draw()}}
+function pick(i){sel=i;cu=Math.max(0,Gm.Q[i].cs.findIndex(x=>!x.f&&x.g!==x.l));draw()}
+function typ(ch){
+ if(Gm.over)return;const p=Gm.Q[sel];if(p.s)return;
+ let i=p.cs.findIndex((c,k)=>k>=cu&&!c.f);if(i<0)i=p.cs.findIndex(c=>!c.f);if(i<0)return;
+ const x=p.cs[i];x.g=ch;x.h=0;tone(520,.06);
+ let j=p.cs.findIndex((c,k)=>k>i&&!c.f&&!c.g);if(j<0)j=p.cs.findIndex((c,k)=>k>i&&!c.f);cu=j<0?i:j;
+ chk(x)}
+function del(){
+ if(Gm.over)return;const p=Gm.Q[sel];if(p.s)return;
+ let i=Math.min(cu,p.cs.length-1);
+ if(p.cs[i].f||!p.cs[i].g){let j=-1;for(let k=i-1;k>=0;k--)if(!p.cs[k].f){j=k;break}if(j<0)return;i=j}
+ p.cs[i].g='';cu=i;tone(300,.05);draw()}
+const fx=(p,k)=>p.cs.forEach(c=>{const el=$('#c'+c.r+'_'+c.c);el.classList.add(k);setTimeout(()=>el.classList.remove(k),500)});
+function chk(x){
+ const nw=[];
+ Gm.Q.forEach(p=>{if(!p.s&&p.cs.every(c=>c.g===c.l)){p.s=1;nw.push(p);p.cs.forEach(c=>c.f=1);P.words++;P.coins+=5;P.score+=10*p.cs.length}});
+ draw();
+ if(nw.length){tone(660,.12);tone(880,.2,'sine',.15,.1);vib(40);nw.forEach(p=>fx(p,'pp'))}
+ else if(x)x.ws.forEach(w=>{const p=Gm.Q[w];if(!p.s&&p.cs.every(c=>c.g)){Gm.er++;tone(160,.25,'sawtooth',.08);vib(90);fx(p,'sh')}});
+ if(Gm.Q.every(p=>p.s))win();
+ sv()}
+function use(k){if(P.inv[k]>0)P.inv[k]--;else if(P.coins>=CO[k])P.coins-=CO[k];else{toast('عملاتك غير كافية 🪙 — اشترِ من المتجر');return 0}Gm.hu++;return 1}
+function hr(){if(Gm.over)return;const p=Gm.Q[sel],x=p.cs.find((c,k)=>k>=cu&&c.g!==c.l)||p.cs.find(c=>c.g!==c.l);
+ if(!x)return toast('هذه الكلمة صحيحة بالفعل');if(!use('r'))return;x.g=x.l;x.h=x.f=1;cu=p.cs.indexOf(x);chk()}
+function hd(){if(Gm.over)return;const a=Object.values(Gm.cell).filter(c=>c.g&&c.g!==c.l&&!c.f);
+ if(!a.length)return toast('لا توجد حروف خاطئة 👍');if(!use('d'))return;a.forEach(c=>c.g='');tone(400,.1);draw();sv()}
+function hw(){if(Gm.over)return;const p=Gm.Q[sel];if(p.s)return toast('هذه الكلمة محلولة');if(!use('w'))return;p.cs.forEach(c=>{c.g=c.l;c.h=c.f=1});chk()}
+function win(){
+ Gm.over=1;const st=Math.max(1,3-(Gm.hu>1?1:0)-(Gm.er>3?1:0)),rw=20+10*st;
+ P.stars[Gm.n]=Math.max(P.stars[Gm.n]||0,st);P.coins+=rw;P.score+=100*st;
+ if(Gm.n>=P.max&&Gm.n<500)P.max=Gm.n+1;sv();
+ setTimeout(()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.2,'sine',.15,i*.15));confetti();
+  modal(`<h2>أحسنت!</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</div><p class="rw">+${rw} 🪙</p><button class="bt big" onclick="nextLv()">المرحلة التالية ▶</button><button class="bt" onclick="shut();go('lv')">المراحل</button>`)},700)}
+function nextLv(){if(Gm.n>=500){shut();go('home');toast('أنهيت كل المراحل! 🏆')}else if(Gm.n%5==0)wcStart(Gm.n);else play(Gm.n+1)}
+let MX;
+function mix(n){const R=RN(n*31+7),L=BK.filter(e=>e.w.length>=4&&e.w.length<=6),e=L[R()*L.length|0];let s,k=0;
+ do{s=[...e.w].map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}while(s.join('')==e.w.join('')&&k++<20);
+ MX={e,n,s,a:[],u:[]};mxr()}
+function mxr(){const{e,s,a,u}=MX;
+ modal(`<h2>🔀 خلطة حروف</h2><p class="mq">${e.t}</p><div class="ms">${e.w.map((_,i)=>`<i>${a[i]||''}</i>`).join('')}</div><div class="ml">${s.map((c,i)=>`<button ${u.includes(i)?'disabled':''} onclick="mxp(${i})">${c}</button>`).join('')}</div><div class="mb"><button class="bt sm" onclick="MX.a=[];MX.u=[];mxr()">↺ مسح</button><button class="bt sm" onclick="play(MX.n+1)">تخطي ⏭</button></div>`);
+ $('#md .mc').style.animation='none'}
+function mxp(i){MX.a.push(MX.s[i]);MX.u.push(i);tone(520,.06);
+ if(MX.a.length<MX.e.w.length)return mxr();
+ if(MX.a.join('')==MX.e.w.join('')){P.coins+=30;P.score+=50;sv();tone(880,.2);confetti();toast('🎉 +30 🪙');play(MX.n+1)}
+ else{vib(90);tone(160,.25,'sawtooth',.08);MX.a=[];MX.u=[];toast('حاول مرة أخرى');mxr()}}
+
+/* ===== الشاشات ===== */
+function go(id){document.querySelectorAll('.s').forEach(e=>e.classList.toggle('on',e.id==id));const f={home:upd,lv:renderLv,sh:renderShop,pf:renderPf,se:renderSe}[id];if(f)f()}
+const tot=()=>Object.values(P.stars).reduce((a,b)=>a+b,0);
+function upd(){$('#hc').textContent='🪙 '+P.coins;$('#hs').textContent='⭐ '+tot()}
+let LT=-1;const LR=[[1,150,'ez','🟢','سهل'],[151,350,'me','🟠','متوسط'],[351,500,'hd','🔴','صعب']];
+function renderLv(){if(LT<0)LT=P.max<=150?0:P.max<=350?1:2;
+ $('#lt3').innerHTML=LR.map((r,i)=>{let d=0;for(let n=r[0];n<=r[1];n++)if(P.stars[n])d++;return `<button class="tr ${r[2]}${i==LT?' on':''}" onclick="LT=${i};renderLv()"><b>${r[3]} ${r[4]}</b><small>${d}/${r[1]-r[0]+1}</small></button>`}).join('');
+ let h='';const[a,z,cl]=LR[LT];for(let n=a;n<=z;n++){const lk=n>P.max,st=P.stars[n]||0;
+  h+=`<button class="lb ${cl}${lk?' lk':''}" onclick="${lk?"toast('🔒 أنهِ المرحلة السابقة أولاً')":'play('+n+')'}">${lk?'🔒':n}<small>${st?'⭐'.repeat(st):'&nbsp;'}</small></button>`}
+ $('#lg').innerHTML=h}
+const SH=[['r',5,60,'💡','كشف حرف ×5'],['d',5,40,'🧹','حذف الخطأ ×5'],['w',2,80,'🔍','كشف كلمة ×2']];
+function renderShop(){const ok=Date.now()-P.gift>864e5;
+ $('#shc').textContent='🪙 '+P.coins;
+ $('#shl').innerHTML=`<div class="it"><span>🎁 هدية يومية<small>+50 🪙 كل 24 ساعة</small></span><button class="bt sm" ${ok?'':'disabled'} onclick="gift()">${ok?'استلم':'غداً'}</button></div>`+
+ SH.map((s,i)=>`<div class="it"><span>${s[3]} ${s[4]}<small>لديك: ${P.inv[s[0]]}</small></span><button class="bt sm" onclick="buy(${i})">${s[2]} 🪙</button></div>`).join('')}
+function gift(){P.gift=Date.now();P.coins+=50;sv();tone(880,.2);toast('🎁 حصلت على 50 عملة');renderShop()}
+function buy(i){const s=SH[i];if(P.coins<s[2])return toast('عملاتك غير كافية');P.coins-=s[2];P.inv[s[0]]+=s[1];sv();tone(700,.1);renderShop()}
+function renderPf(){const T=['مبتدئ','ذكي','خبير','عبقري','أسطورة'];
+ $('#pfb').innerHTML=`<div class="av">🧑‍🎓</div><input id="nm" value="${P.name.replace(/[<>"&]/g,'')}" maxlength="14" oninput="P.name=this.value;sv()"><div class="rk">${T[Math.min(4,tot()/150|0)]}</div><div class="gd"><div><b>${P.max}</b>المرحلة الحالية</div><div><b>${tot()}</b>النجوم</div><div><b>${P.words}</b>كلمات محلولة</div><div><b>${P.score}</b>النقاط</div><div><b>${P.coins}</b>العملات</div><div><b>${Object.keys(P.stars).length}</b>مراحل مكتملة</div></div>`}
+function renderSe(){
+ $('#sel').innerHTML=[['🔊 المؤثرات الصوتية','snd'],['📳 الاهتزاز','vib']].map(([t,k])=>`<div class="it"><span>${t}</span><button class="tg${P[k]?' on':''}" onclick="P.${k}^=1;sv();renderSe()"></button></div>`).join('')+
+ `<div class="it"><span>🌙 الوضع الليلي</span><button class="tg${isD()?' on':''}" onclick="dk()"></button></div><div class="it"><span>🗑️ مسح كل التقدم</span><button class="bt sm" id="rs" onclick="rst()">مسح</button></div>`}
+function rst(){const b=$('#rs');if(!rt){rt=1;b.textContent='اضغط للتأكيد';setTimeout(()=>{rt=0;const x=$('#rs');if(x)x.textContent='مسح'},3000);return}
+ rt=0;P=D();sv();toast('تم مسح التقدم');renderSe()}
+$('#kb').innerHTML=['ضصثقفغعهخحج','شسيبلاتنمكط','ذءؤرئةوزظد'].map((r,i)=>'<div>'+[...r].map(c=>`<button onclick="typ('${c}')">${c}</button>`).join('')+(i==2?'<button class="x" onclick="del()">⌫</button>':'')+'</div>').join('');
+addEventListener('keydown',e=>{if(!Gm||!$('#gm').classList.contains('on'))return;if(e.key=='Backspace')del();else if(/^[\u0621-\u064A]$/.test(e.key))typ(e.key.replace(/[أإآ]/,'ا').replace('ى','ي'))});
+let GB,WC;
+function wcBases(){if(GB)return GB;const A=BK.map(e=>e.w.join('')),f=(w,b)=>{const m={};for(const x of b)m[x]=(m[x]||0)+1;for(const x of w){if(!m[x])return 0;m[x]--}return 1};GB=[];for(const b of A)if(b.length>=4&&b.length<=6){const sub=A.filter(w=>w.length>=3&&w!=b&&f(w,b));if(sub.length>=2)GB.push([b,sub])}return GB}
+function wcStart(n){shut();const R=RN(n*53+11),B=wcBases();let Q,b;
+ for(let t=0;t<30;t++){const[bw,sub]=B[R()*B.length|0],ws=[bw,...sub.map(x=>[R(),x]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]).slice(0,5)];
+  Q=lay(ws.map(w=>({w:[...w],t:'',c:0})),6,7,n*41+t).Q;b=bw;if(Q.length>=3)break}
+ const L=[...b].map(x=>[R(),x]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]);
+ WC={n,Q,L,f:new Set,rv:new Set,sel:[]};go('wc');wcDraw()}
+const wk=(p,i)=>(p.r+(p.d?i:0))+','+(p.c+(p.d?0:i));
+function wcDraw(){const{Q,L,rv}=WC,cm=new Map;Q.forEach(p=>p.e.w.forEach((ch,i)=>cm.set(wk(p,i),ch)));
+ const cs=Math.min(44,Math.floor((Math.min(innerWidth,440)-32-30)/7)),g=$('#wg');g.style.setProperty('--ws',cs+'px');g.style.gridTemplateColumns=`repeat(7,${cs}px)`;
+ let h='';for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=r+','+c,ch=cm.get(k);h+=ch?`<div class="wl${rv.has(k)?' on':''}">${rv.has(k)?ch:''}</div>`:'<div class="wl e"></div>'}
+ g.innerHTML=h;$('#wcc').textContent='🪙 '+P.coins;
+ $('#ww').innerHTML='<svg id="wsv"></svg>'+L.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/L.length;return `<button data-i="${i}" style="left:${50+36*Math.cos(a)}%;top:${50+36*Math.sin(a)}%">${x}</button>`}).join('');
+ wcSel()}
+function wcSel(){const w=$('#ww'),sel=WC.sel,bs=[...w.querySelectorAll('button')];bs.forEach((b,i)=>b.classList.toggle('on',sel.includes(i)));
+ $('#wp').textContent=sel.map(i=>WC.L[i]).join('')||'\u00a0';
+ const cr=w.getBoundingClientRect(),pts=sel.map(i=>{const r=bs[i].getBoundingClientRect();return(r.left+r.width/2-cr.left)+','+(r.top+r.height/2-cr.top)});
+ const sv=$('#wsv');sv.setAttribute('viewBox',`0 0 ${cr.width} ${cr.height}`);
+ sv.innerHTML=pts.length>1?`<polyline points="${pts.join(' ')}" fill="none" stroke="#ffd466" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`:''}
+function wcSync(){WC.Q.forEach((p,k)=>{if(p.e.w.every((_,i)=>WC.rv.has(wk(p,i))))WC.f.add(k)});
+ if(WC.f.size==WC.Q.length){P.coins+=30;P.score=(P.score||0)+50;sv();tone(880,.2);confetti();wcDraw();toast('🎉 أحسنت! +30 🪙');setTimeout(()=>play(WC.n+1),1400);return 1}}
+function wcGo(){const w=WC.sel.map(i=>WC.L[i]).join('');WC.sel=[];
+ const k=WC.Q.findIndex((p,k)=>!WC.f.has(k)&&p.e.w.join('')==w);
+ if(k>=0){const p=WC.Q[k];p.e.w.forEach((_,i)=>WC.rv.add(wk(p,i)));tone(740,.15);if(!wcSync())wcDraw()}
+ else{if(w.length>1){vib(60);toast(WC.Q.some((p,k)=>WC.f.has(k)&&p.e.w.join('')==w)?'وجدتها مسبقًا':'ليست في الشبكة')}wcSel()}}
+function wcShuf(){WC.L.sort(()=>Math.random()-.5);WC.sel=[];wcDraw()}
+function wcHint(){if(P.coins<10)return toast('تحتاج 10 🪙');const u=WC.Q.filter((p,k)=>!WC.f.has(k)),p=u[Math.random()*u.length|0];if(!p)return;
+ for(let i=0;i<p.e.w.length;i++){const q=wk(p,i);if(!WC.rv.has(q)){WC.rv.add(q);P.coins-=10;sv();tone(600,.1);break}}
+ if(!wcSync())wcDraw()}
+(()=>{const w=$('#ww');let on=0;const hit=e=>{if(!WC)return;const el=document.elementFromPoint(e.clientX,e.clientY),b=el&&el.closest('#ww button');if(!b)return;const i=+b.dataset.i,s=WC.sel;if(s[s.length-2]===i)s.pop();else if(!s.includes(i)){s.push(i);tone(500+s.length*60,.05)}else return;wcSel()};
+ w.addEventListener('pointerdown',e=>{if(!WC)return;on=1;WC.sel=[];try{w.setPointerCapture(e.pointerId)}catch(_){}hit(e)});
+ w.addEventListener('pointermove',e=>{if(on)hit(e)});
+ const up=()=>{if(on){on=0;wcGo()}};w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up)})();
+addEventListener('resize',()=>{if(Gm&&$('#gm').classList.contains('on'))build()});
+go('home');
+if('serviceWorker' in navigator){window.addEventListener('load',function(){try{navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}});}
+</script>
+</body>
+</html>
